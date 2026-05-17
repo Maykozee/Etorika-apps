@@ -372,7 +372,7 @@ export function VerificationModal({
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                 >
-                  <Text style={styles.coinEmoji}>🪙</Text>
+                  <Feather name="dollar-sign" size={20} color="#090909" />
                 </LinearGradient>
                 <View>
                   <Text style={[styles.rewardAmount, { color: colors.gold }]}>+{reward} Coins</Text>

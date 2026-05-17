@@ -5,18 +5,33 @@ import React from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useLanguage } from "@/context/LanguageContext";
 import { useColors } from "@/hooks/useColors";
+
+const TAB_LABELS: Record<string, string> = {
+  index: "Home",
+  tasks: "Tasks",
+  wallet: "Wallet",
+  trends: "Trends",
+  profile: "Profile",
+};
+
+const TAB_ICONS: Record<string, string> = {
+  index: "home",
+  tasks: "check-circle",
+  wallet: "credit-card",
+  trends: "trending-up",
+  profile: "user",
+};
 
 export default function TabLayout() {
   const colors = useColors();
-  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const isIOS = Platform.OS === "ios";
   const isWeb = Platform.OS === "web";
 
-  const TAB_HEIGHT = 60;
-  const TAB_BOTTOM = isWeb ? 34 : insets.bottom > 0 ? insets.bottom : 12;
+  const TAB_HEIGHT = 62;
+  // Raised higher: extra 12px above safe area inset
+  const TAB_BOTTOM = isWeb ? 36 : insets.bottom > 0 ? insets.bottom + 12 : 22;
 
   return (
     <Tabs
@@ -27,94 +42,98 @@ export default function TabLayout() {
         tabBarStyle: {
           position: "absolute",
           bottom: TAB_BOTTOM,
-          left: 16,
-          right: 16,
+          left: 20,
+          right: 20,
           height: TAB_HEIGHT,
-          borderRadius: 20,
+          borderRadius: 22,
           backgroundColor: isIOS ? "transparent" : colors.tabBar,
           borderTopWidth: 0,
           borderWidth: 1,
-          borderColor: "rgba(201,168,76,0.2)",
+          borderColor: "rgba(201,168,76,0.18)",
           shadowColor: "#000",
-          shadowOffset: { width: 0, height: 8 },
-          shadowOpacity: 0.3,
-          shadowRadius: 20,
-          elevation: 20,
+          shadowOffset: { width: 0, height: 10 },
+          shadowOpacity: 0.4,
+          shadowRadius: 24,
+          elevation: 24,
           paddingBottom: 0,
           paddingTop: 0,
         },
         tabBarBackground: () =>
           isIOS ? (
             <BlurView
-              intensity={80}
+              intensity={90}
               tint="dark"
               style={[
                 StyleSheet.absoluteFill,
-                { borderRadius: 20, overflow: "hidden", borderWidth: 1, borderColor: "rgba(201,168,76,0.2)" },
+                {
+                  borderRadius: 22,
+                  overflow: "hidden",
+                  borderWidth: 1,
+                  borderColor: "rgba(201,168,76,0.18)",
+                },
               ]}
             />
           ) : (
             <View
-              style={[StyleSheet.absoluteFill, { backgroundColor: colors.tabBar, borderRadius: 20 }]}
+              style={[
+                StyleSheet.absoluteFill,
+                {
+                  backgroundColor: colors.tabBar,
+                  borderRadius: 22,
+                },
+              ]}
             />
           ),
         tabBarItemStyle: {
           height: TAB_HEIGHT,
-          paddingVertical: 8,
+          paddingVertical: 10,
         },
         tabBarShowLabel: true,
         tabBarLabelStyle: {
           fontSize: 10,
-          fontWeight: "600",
+          fontWeight: "700",
+          letterSpacing: 0.2,
           marginTop: -2,
         },
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: t("home"),
-          tabBarIcon: ({ color, focused }) => (
-            <Feather name={focused ? "home" : "home"} size={20} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="tasks"
-        options={{
-          title: t("tasks"),
-          tabBarIcon: ({ color }) => (
-            <Feather name="check-circle" size={20} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="wallet"
-        options={{
-          title: t("wallet"),
-          tabBarIcon: ({ color }) => (
-            <Feather name="credit-card" size={20} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="trends"
-        options={{
-          title: t("trends"),
-          tabBarIcon: ({ color }) => (
-            <Feather name="trending-up" size={20} color={color} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: t("profile"),
-          tabBarIcon: ({ color }) => (
-            <Feather name="user" size={20} color={color} />
-          ),
-        }}
-      />
+      {(["index", "tasks", "wallet", "trends", "profile"] as const).map((name) => (
+        <Tabs.Screen
+          key={name}
+          name={name}
+          options={{
+            title: TAB_LABELS[name],
+            tabBarIcon: ({ color, focused }) => (
+              <View style={focused ? [styles.activeIconWrap, { backgroundColor: colors.gold + "18" }] : styles.iconWrap}>
+                <Feather
+                  name={TAB_ICONS[name] as any}
+                  size={focused ? 20 : 19}
+                  color={color}
+                />
+              </View>
+            ),
+          }}
+        />
+      ))}
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  iconWrap: {
+    alignItems: "center",
+    justifyContent: "center",
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+  },
+  activeIconWrap: {
+    alignItems: "center",
+    justifyContent: "center",
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "rgba(201,168,76,0.3)",
+  },
+});

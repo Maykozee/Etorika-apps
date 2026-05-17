@@ -3,69 +3,223 @@ import { router } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { Feather } from "@expo/vector-icons";
 import React, { useEffect, useRef } from "react";
-import { Animated, Easing, StyleSheet, Text, View } from "react-native";
+import {
+  Animated,
+  Easing,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import { EtorikaLogo } from "@/components/EtorikaLogo";
 import { useApp } from "@/context/AppContext";
 
 export default function SplashRoute() {
   const { isAuthenticated, loaded } = useApp();
-  const opacity = useRef(new Animated.Value(0)).current;
-  const scale = useRef(new Animated.Value(0.85)).current;
-  const subtitleOpacity = useRef(new Animated.Value(0)).current;
+
+  // Master fade-in for entire splash content
+  const contentOpacity = useRef(new Animated.Value(0)).current;
+  const contentScale = useRef(new Animated.Value(0.94)).current;
+
+  // Individual section animations
+  const logoScale = useRef(new Animated.Value(0.8)).current;
+  const logoOpacity = useRef(new Animated.Value(0)).current;
+  const wordmarkOpacity = useRef(new Animated.Value(0)).current;
+  const wordmarkY = useRef(new Animated.Value(12)).current;
+  const taglineOpacity = useRef(new Animated.Value(0)).current;
+  const platformOpacity = useRef(new Animated.Value(0)).current;
+  const dotsOpacity = useRef(new Animated.Value(0)).current;
+
+  // Loading dots
+  const dot1 = useRef(new Animated.Value(0.3)).current;
+  const dot2 = useRef(new Animated.Value(0.3)).current;
+  const dot3 = useRef(new Animated.Value(0.3)).current;
+
+  const loopRef = useRef<Animated.CompositeAnimation | null>(null);
+
+  const startDotsAnimation = () => {
+    const dotAnim = (dot: Animated.Value, delay: number) =>
+      Animated.sequence([
+        Animated.delay(delay),
+        Animated.timing(dot, {
+          toValue: 1,
+          duration: 280,
+          easing: Easing.out(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(dot, {
+          toValue: 0.3,
+          duration: 280,
+          easing: Easing.in(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ]);
+
+    loopRef.current = Animated.loop(
+      Animated.parallel([
+        dotAnim(dot1, 0),
+        dotAnim(dot2, 200),
+        dotAnim(dot3, 400),
+      ])
+    );
+    loopRef.current.start();
+  };
 
   useEffect(() => {
+    // Hide native splash immediately — we take over
     SplashScreen.hideAsync();
 
+    // Sequence: logo → wordmark → tagline → platform chips → dots
     Animated.sequence([
+      // Logo blooms in
       Animated.parallel([
-        Animated.timing(opacity, {
+        Animated.timing(logoOpacity, {
           toValue: 1,
-          duration: 600,
+          duration: 450,
           easing: Easing.out(Easing.quad),
           useNativeDriver: true,
         }),
-        Animated.spring(scale, {
+        Animated.spring(logoScale, {
           toValue: 1,
+          friction: 7,
           tension: 80,
-          friction: 8,
           useNativeDriver: true,
         }),
       ]),
-      Animated.timing(subtitleOpacity, {
-        toValue: 1,
-        duration: 400,
-        delay: 100,
-        useNativeDriver: true,
-      }),
-    ]).start();
+      // Wordmark slides up
+      Animated.parallel([
+        Animated.timing(wordmarkOpacity, {
+          toValue: 1,
+          duration: 380,
+          useNativeDriver: true,
+        }),
+        Animated.spring(wordmarkY, {
+          toValue: 0,
+          friction: 8,
+          tension: 100,
+          useNativeDriver: true,
+        }),
+      ]),
+      // Tagline + platform + dots fade in together
+      Animated.parallel([
+        Animated.timing(taglineOpacity, {
+          toValue: 1,
+          duration: 340,
+          useNativeDriver: true,
+        }),
+        Animated.timing(platformOpacity, {
+          toValue: 1,
+          duration: 340,
+          delay: 80,
+          useNativeDriver: true,
+        }),
+        Animated.timing(dotsOpacity, {
+          toValue: 1,
+          duration: 280,
+          delay: 160,
+          useNativeDriver: true,
+        }),
+      ]),
+    ]).start(() => {
+      startDotsAnimation();
+    });
 
-    const timer = setTimeout(() => {
-      if (!loaded) return;
-      if (isAuthenticated) {
-        router.replace("/(tabs)");
-      } else {
-        router.replace("/(auth)/signin");
+    // Navigate after 1.9 seconds
+    const navTimer = setTimeout(() => {
+      loopRef.current?.stop();
+      if (loaded) {
+        router.replace(isAuthenticated ? "/(tabs)" : "/(auth)/signin");
       }
-    }, 2000);
+    }, 1900);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(navTimer);
+      loopRef.current?.stop();
+    };
   }, [loaded]);
 
   return (
     <View style={styles.container}>
-      <Animated.View style={[styles.content, { opacity, transform: [{ scale }] }]}>
-        <EtorikaLogo size={90} />
-        <Animated.View style={{ opacity: subtitleOpacity, alignItems: "center", gap: 8 }}>
-          <Text style={styles.appName}>ETORIKA</Text>
-          <View style={styles.platformRow}>
-            <Feather name="trending-up" size={14} color="#C9A84C" />
-            <Text style={styles.tagline}>TikTok & Instagram Growth</Text>
-            <Feather name="trending-up" size={14} color="#C9A84C" />
+      {/* Glossy background gradient */}
+      <LinearGradient
+        colors={["#141414", "#090909", "#090909", "#0D0D0D"]}
+        style={StyleSheet.absoluteFill}
+        start={{ x: 0.5, y: 0 }}
+        end={{ x: 0.5, y: 1 }}
+      />
+      {/* Subtle gold radial at center */}
+      <LinearGradient
+        colors={["rgba(201,168,76,0.06)", "transparent"]}
+        style={[StyleSheet.absoluteFill, styles.radialGlow]}
+        start={{ x: 0.5, y: 0.35 }}
+        end={{ x: 0.5, y: 0.75 }}
+        pointerEvents="none"
+      />
+
+      {/* Content */}
+      <View style={styles.content}>
+        {/* Logo */}
+        <Animated.View
+          style={[
+            styles.logoWrapper,
+            {
+              opacity: logoOpacity,
+              transform: [{ scale: logoScale }],
+            },
+          ]}
+        >
+          <EtorikaLogo size={86} glowIntensity="high" />
+        </Animated.View>
+
+        {/* ETORIKA wordmark */}
+        <Animated.View
+          style={[
+            styles.wordmarkRow,
+            {
+              opacity: wordmarkOpacity,
+              transform: [{ translateY: wordmarkY }],
+            },
+          ]}
+        >
+          <Text style={styles.wordmark}>ETORIKA</Text>
+        </Animated.View>
+
+        {/* Tagline */}
+        <Animated.View style={[styles.taglineRow, { opacity: taglineOpacity }]}>
+          <View style={[styles.taglineLine, { backgroundColor: "rgba(201,168,76,0.3)" }]} />
+          <Text style={styles.tagline}>Social Growth Platform</Text>
+          <View style={[styles.taglineLine, { backgroundColor: "rgba(201,168,76,0.3)" }]} />
+        </Animated.View>
+
+        {/* Platform chips */}
+        <Animated.View style={[styles.platformRow, { opacity: platformOpacity }]}>
+          <View style={styles.platformChip}>
+            <View style={[styles.platformDot, { backgroundColor: "#010101" }]} />
+            <Text style={styles.platformChipText}>TikTok</Text>
+          </View>
+          <View style={[styles.platformSeparator, { backgroundColor: "rgba(201,168,76,0.3)" }]} />
+          <View style={styles.platformChip}>
+            <Feather name="instagram" size={10} color="#E1306C" />
+            <Text style={styles.platformChipText}>Instagram</Text>
           </View>
         </Animated.View>
+      </View>
+
+      {/* Loading dots at bottom */}
+      <Animated.View style={[styles.dotsContainer, { opacity: dotsOpacity }]}>
+        {[dot1, dot2, dot3].map((dot, i) => (
+          <Animated.View
+            key={i}
+            style={[
+              styles.dot,
+              { opacity: dot, transform: [{ scale: dot.interpolate({ inputRange: [0.3, 1], outputRange: [0.7, 1.1] }) }] },
+            ]}
+          />
+        ))}
       </Animated.View>
-      <Text style={styles.maykozee}>MAYKOZEE</Text>
+
+      {/* Watermark */}
+      <Text style={styles.watermark}>MAYKOZEE</Text>
     </View>
   );
 }
@@ -77,32 +231,100 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  radialGlow: {
+    top: "20%",
+    bottom: "20%",
+  },
   content: {
     alignItems: "center",
-    gap: 20,
+    gap: 18,
   },
-  appName: {
-    fontSize: 32,
-    fontWeight: "800",
-    letterSpacing: 8,
+  logoWrapper: {
+    marginBottom: 4,
+  },
+  wordmarkRow: {
+    alignItems: "center",
+  },
+  wordmark: {
+    fontSize: 34,
+    fontWeight: "900",
+    letterSpacing: 10,
     color: "#C9A84C",
+    textAlign: "center",
+  },
+  taglineRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginTop: -4,
+  },
+  taglineLine: {
+    flex: 1,
+    height: 1,
+    maxWidth: 36,
+    borderRadius: 1,
+  },
+  tagline: {
+    fontSize: 11,
+    color: "rgba(255,255,255,0.45)",
+    letterSpacing: 2.5,
+    fontWeight: "500",
+    textTransform: "uppercase",
   },
   platformRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: 12,
+    marginTop: 4,
+    paddingHorizontal: 18,
+    paddingVertical: 9,
+    borderRadius: 20,
+    backgroundColor: "rgba(255,255,255,0.04)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.07)",
   },
-  tagline: {
-    fontSize: 13,
-    color: "rgba(255,255,255,0.5)",
-    letterSpacing: 1,
+  platformChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
   },
-  maykozee: {
+  platformDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.2)",
+  },
+  platformChipText: {
+    fontSize: 12,
+    color: "rgba(255,255,255,0.6)",
+    fontWeight: "600",
+    letterSpacing: 0.3,
+  },
+  platformSeparator: {
+    width: 1,
+    height: 14,
+    borderRadius: 1,
+  },
+  dotsContainer: {
     position: "absolute",
-    bottom: 36,
+    bottom: 90,
+    flexDirection: "row",
+    gap: 7,
+    alignItems: "center",
+  },
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "#C9A84C",
+  },
+  watermark: {
+    position: "absolute",
+    bottom: 34,
     fontSize: 8,
     letterSpacing: 4,
-    color: "rgba(255,255,255,0.18)",
+    color: "rgba(255,255,255,0.12)",
     fontWeight: "600",
   },
 });
