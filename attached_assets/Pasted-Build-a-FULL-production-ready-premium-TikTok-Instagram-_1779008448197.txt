@@ -1,0 +1,614 @@
+Build a FULL production-ready premium TikTok & Instagram social growth application called ETORIKA.
+
+IMPORTANT:
+This is NOT a demo.
+This is NOT a UI concept.
+This must be a REAL scalable startup-quality application.
+
+==================================================
+CRITICAL DEVELOPMENT RULES
+==================================================
+
+Before writing ANY code:
+
+1. Analyze architecture first.
+2. Plan folder structure first.
+3. Plan reusable components first.
+4. Plan state management first.
+5. Plan navigation first.
+6. Plan responsive system first.
+
+IMPORTANT:
+DO NOT randomly rewrite files.
+DO NOT overwrite unrelated logic.
+DO NOT duplicate components.
+DO NOT generate unstable architecture.
+
+Before editing any file:
+- read the FULL file carefully
+- understand dependencies
+- preserve working systems
+- avoid breaking existing logic
+
+==================================================
+ANTI-CRASH REQUIREMENTS
+==================================================
+
+Prevent:
+- white screen
+- runtime crashes
+- infinite re-renders
+- hydration errors
+- invalid imports
+- missing dependencies
+- broken routes
+- Tailwind conflicts
+- state update loops
+- animation lag
+- memory leaks
+
+If an error exists:
+- fix the root cause
+- do not hide the error
+- explain what caused it
+
+==================================================
+TECH STACK
+==================================================
+
+Use:
+- React
+- Vite
+- TailwindCSS
+- Framer Motion
+- Lucide React Icons
+- TypeScript
+
+Architecture must be:
+- clean
+- scalable
+- reusable
+- modular
+- production-ready
+
+==================================================
+PROJECT STRUCTURE
+==================================================
+
+Create professional structure:
+
+src/
+  components/
+  pages/
+  layouts/
+  hooks/
+  context/
+  services/
+  utils/
+  animations/
+  assets/
+  data/
+  styles/
+  types/
+
+IMPORTANT:
+Use reusable components everywhere.
+
+==================================================
+THEME
+==================================================
+
+Theme:
+- luxury black
+- premium gold
+- elegant gradients
+- soft glow
+- glassmorphism
+- smooth shadows
+
+Design style:
+- mobile-first
+- startup-quality
+- App Store quality
+- minimal luxury
+
+DO NOT use:
+- cluttered layouts
+- fake futuristic UI
+- random colors
+- ugly animations
+- inconsistent spacing
+
+==================================================
+APP NAME
+==================================================
+
+ONLY use:
+ETORIKA
+
+Never misspell it.
+
+==================================================
+LOGO SYSTEM
+==================================================
+
+Create a premium luxury gold “E” logo.
+
+Requirements:
+- elegant
+- circular
+- glossy black background
+- premium gold glow
+- consistent branding
+
+Use same branding everywhere.
+
+==================================================
+SPECIAL TEXT
+==================================================
+
+Add ONLY ONCE:
+“MAYKOZEE”
+
+Requirements:
+- tiny
+- elegant
+- subtle
+- minimal
+
+==================================================
+LANGUAGE SYSTEM
+==================================================
+
+Languages:
+- English
+- Amharic
+
+IMPORTANT:
+Amharic must sound NATURAL.
+
+Use real Ethiopian conversational Amharic.
+
+DO NOT use:
+- corrupted text
+- broken translations
+- strange symbols
+- machine-translated nonsense
+- Chinese-looking text
+
+Create fully working language switcher.
+
+When user changes language:
+the ENTIRE application must translate correctly.
+
+==================================================
+SPLASH SCREEN
+==================================================
+
+Create luxury splash screen.
+
+Requirements:
+- black background
+- glowing gold logo
+- smooth fade animation
+- TikTok & Instagram icons
+- fast loading
+- max 2 seconds
+- no white flash
+- app opens immediately
+
+==================================================
+AUTH SYSTEM
+==================================================
+
+Create:
+- Sign In
+- Sign Up
+- Forgot Password
+- OTP verification UI
+
+Requirements:
+- premium forms
+- validation states
+- smooth animations
+- mobile optimized
+
+Sign Up fields:
+- Gmail
+- TikTok username
+- Password
+
+Add icons:
+- Gmail icon
+- Password lock icon
+
+==================================================
+BOTTOM NAVIGATION
+==================================================
+
+Create floating luxury bottom navbar.
+
+Tabs:
+- Home
+- Tasks
+- Wallet
+- Trends
+- Profile
+
+Requirements:
+- slightly raised upward
+- easy to tap
+- premium glass effect
+- gold active tab
+- smooth transitions
+- mobile optimized
+
+==================================================
+TYPOGRAPHY
+==================================================
+
+Requirements:
+- larger readable text
+- elegant spacing
+- modern hierarchy
+- premium look
+
+DO NOT use:
+- tiny text
+- ugly fonts
+- compressed spacing
+- corrupted characters
+
+==================================================
+ICONS
+==================================================
+
+Use ONLY:
+- Lucide React Icons
+
+Requirements:
+- premium gold outline style
+- consistent icon family
+- perfectly aligned
+- elegant minimal appearance
+
+Remove:
+- broken icons
+- weird symbols
+- placeholder icons
+- X icons
+
+==================================================
+HOME SCREEN
+==================================================
+
+Create premium home dashboard.
+
+Include:
+- welcome banner
+- coin balance
+- task cards
+- daily rewards
+- trending hashtags
+- VIP promotion
+- quick actions
+- smooth animations
+
+==================================================
+TASK SYSTEM
+==================================================
+
+This is the MOST IMPORTANT system.
+
+Create:
+- Follow tasks
+- Like tasks
+- Repost tasks
+
+Rewards:
+- Follow → +8 coins
+- Like → +2 coins
+- Repost → +3 coins
+
+==================================================
+FOLLOW TASK FLOW
+==================================================
+
+Follow task requirements:
+
+1. Show:
+- TikTok profile image
+- username
+- Follow and earn +8 coins button
+
+2. When clicked:
+- open TikTok/Instagram PROFILE directly
+
+3. User returns manually.
+
+4. Show:
+- Verify button
+
+5. When Verify clicked:
+- start loading state
+- perform realistic anti-cheat validation
+- prevent spam rewards
+- detect suspicious instant return
+- add cooldown timers
+- prevent duplicate rewards
+
+6. If verification passes:
+- add +8 coins smoothly
+- update order progress
+
+7. If suspicious:
+show premium warning modal.
+
+==================================================
+LIKE TASK FLOW
+==================================================
+
+Like task requirements:
+
+1. Show:
+- video thumbnail
+- creator username
+- Like and earn +2 coins button
+
+2. Open VIDEO directly.
+
+3. After return:
+- show Verify button
+- realistic verification loading
+- anti-spam protection
+- cooldown logic
+
+4. Reward:
++2 coins
+
+==================================================
+REPOST TASK FLOW
+==================================================
+
+Repost task requirements:
+
+1. Show:
+- video thumbnail
+- creator username
+- Repost and earn +3 coins button
+
+2. Open VIDEO directly.
+
+3. After return:
+- show Verify button
+- loading validation
+- suspicious behavior detection
+- anti-cheat logic
+
+4. Reward:
++3 coins
+
+==================================================
+REALISTIC VERIFICATION SYSTEM
+==================================================
+
+IMPORTANT:
+Do NOT fake impossible TikTok API access.
+
+Instead:
+build the MOST realistic verification simulation possible.
+
+Requirements:
+- behavioral validation
+- return timing validation
+- anti-spam logic
+- cooldown system
+- duplicate prevention
+- verification states
+- task tracking
+- realistic loading
+
+The app must FEEL trustworthy.
+
+==================================================
+FOLLOWER ORDER SYSTEM
+==================================================
+
+Users can spend coins to order:
+- followers
+- likes
+- reposts
+
+Requirements:
+- automatic coin deduction
+- live remaining count
+- smooth progress updates
+- success notifications
+
+Example:
+100 → 99 → 98 → 97
+
+==================================================
+DAILY REWARD SYSTEM
+==================================================
+
+Day 1 → 10 coins
+Day 2 → 15 coins
+Day 3 → 20 coins
+Day 4 → 25 coins
+Day 5 → 30 coins
+
+Welcome bonus:
+ONLY 50 coins
+
+==================================================
+VIP SYSTEM
+==================================================
+
+Packages:
+
+FREE
+PLUS
+PRO
+PREMIUM
+
+Package colors:
+- FREE → gray
+- PLUS → blue-gold
+- PRO → gold
+- PREMIUM → glowing luxury gold
+
+==================================================
+VIP BENEFITS
+==================================================
+
+Premium users receive:
+- faster growth
+- viral hashtag tools
+- AI captions
+- analytics
+- engagement boost
+- priority task delivery
+- trending prediction tools
+
+==================================================
+TRENDING PAGE
+==================================================
+
+Create:
+- hashtag generator
+- viral trends
+- category filters
+- country filters
+- live trend badges
+
+Countries:
+- Ethiopia
+- USA
+- UAE
+- UK
+- Global
+
+Categories:
+- Music
+- Fashion
+- Comedy
+- Fitness
+- Gaming
+
+==================================================
+PAYMENT SYSTEM
+==================================================
+
+Add:
+- Telebirr
+- CBE
+- Awash
+- Dashen
+- Abyssinia
+- USDT TRC20
+
+Requirements:
+- premium payment cards
+- copy wallet button
+- smooth UI
+- premium modal system
+
+==================================================
+PROFILE PAGE
+==================================================
+
+Create:
+- premium profile card
+- follower stats
+- wallet balance
+- referral code
+- VIP badge
+- edit profile
+- settings shortcut
+
+==================================================
+SETTINGS PAGE
+==================================================
+
+Create:
+- Dark mode
+- Light mode
+- Language switcher
+- Notifications
+- Privacy
+- Logout
+
+IMPORTANT:
+Dark mode and light mode must BOTH work properly.
+
+==================================================
+PERFORMANCE
+==================================================
+
+Optimize:
+- startup speed
+- rendering
+- animations
+- navigation
+- scrolling
+- mobile responsiveness
+
+Prevent:
+- lag
+- freezing
+- unnecessary renders
+- memory leaks
+
+==================================================
+REMOVE ALL BAD UI
+==================================================
+
+Do NOT include:
+- broken symbols
+- Chinese characters
+- corrupted text
+- ugly placeholder text
+- fake futuristic effects
+- cluttered layouts
+- inconsistent spacing
+- broken icons
+- white splash background
+
+==================================================
+FINAL QUALITY
+==================================================
+
+The app must feel:
+- luxurious
+- expensive
+- elegant
+- startup-level
+- smooth
+- modern
+- App Store quality
+
+Every screen must look COMPLETE.
+
+==================================================
+IMPORTANT FINAL RULE
+==================================================
+
+After completing each major system:
+
+1. Check for crashes
+2. Check for white screen
+3. Check mobile responsiveness
+4. Check imports
+5. Check routes
+6. Check animations
+7. Check task verification
+8. Check anti-cheat system
+9. Check payment UI
+10. Check language switching
+
+Then summarize:
+- what was created
+- which files changed
+- which crashes were prevented
+- which systems were optimized
