@@ -125,38 +125,57 @@ export const ORDER_PACKAGES = [
   { count: 100, cost: 400 },
 ];
 
-export const VIP_TIERS = [
+export interface VipTier {
+  id: string;
+  name: string;
+  price: number;
+  priceUSD: string;
+  priceBIRR: string;
+  color: string;
+  gradientColors: [string, string];
+  glow: string;
+}
+
+export const VIP_TIERS: VipTier[] = [
   {
     id: "free",
     name: "FREE",
     price: 0,
+    priceUSD: "Free",
+    priceBIRR: "Free",
     color: "#888888",
-    gradientColors: ["#555555", "#888888"] as [string, string],
-    glow: "rgba(136,136,136,0.3)",
+    gradientColors: ["#444444", "#888888"],
+    glow: "rgba(136,136,136,0.2)",
   },
   {
     id: "plus",
     name: "PLUS",
-    price: 99,
+    price: 1.99,
+    priceUSD: "$1.99",
+    priceBIRR: "299 BIRR",
     color: "#4A90E2",
-    gradientColors: ["#4A90E2", "#C9A84C"] as [string, string],
-    glow: "rgba(74,144,226,0.3)",
+    gradientColors: ["#4A90E2", "#C9A84C"],
+    glow: "rgba(74,144,226,0.35)",
   },
   {
     id: "pro",
     name: "PRO",
-    price: 199,
+    price: 2.99,
+    priceUSD: "$2.99",
+    priceBIRR: "499 BIRR",
     color: "#C9A84C",
-    gradientColors: ["#C9A84C", "#F5C518"] as [string, string],
-    glow: "rgba(201,168,76,0.4)",
+    gradientColors: ["#C9A84C", "#F5C518"],
+    glow: "rgba(201,168,76,0.45)",
   },
   {
     id: "premium",
     name: "PREMIUM",
-    price: 399,
+    price: 3.99,
+    priceUSD: "$3.99",
+    priceBIRR: "699 BIRR",
     color: "#FFD700",
-    gradientColors: ["#F5C518", "#FFD700"] as [string, string],
-    glow: "rgba(255,215,0,0.5)",
+    gradientColors: ["#F5C518", "#FFD700"],
+    glow: "rgba(255,215,0,0.55)",
   },
 ];
 
@@ -164,44 +183,38 @@ export const PAYMENT_METHODS = [
   {
     id: "telebirr",
     name: "Telebirr",
-    address: "0912-345-678",
+    accountNumber: "+251 91 234 5678",
+    accountHolder: "ETORIKA PAYMENTS",
     icon: "smartphone",
     color: "#FF6B35",
+    type: "birr" as const,
   },
   {
     id: "cbe",
     name: "CBE",
-    address: "1000123456789",
+    accountNumber: "1000 123 456 789",
+    accountHolder: "ETORIKA PAYMENTS",
     icon: "credit-card",
     color: "#1B4F8A",
-  },
-  {
-    id: "awash",
-    name: "Awash Bank",
-    address: "0155123456789",
-    icon: "credit-card",
-    color: "#0A7A5A",
-  },
-  {
-    id: "dashen",
-    name: "Dashen Bank",
-    address: "0095123456789",
-    icon: "credit-card",
-    color: "#D4002A",
+    type: "birr" as const,
   },
   {
     id: "abyssinia",
-    name: "Abyssinia Bank",
-    address: "0015123456789",
+    name: "Abyssinia",
+    accountNumber: "0015 123 456 789",
+    accountHolder: "ETORIKA PAYMENTS",
     icon: "credit-card",
     color: "#005A9C",
+    type: "birr" as const,
   },
   {
     id: "usdt",
     name: "USDT TRC20",
-    address: "TQHBzqe2GNSp8eD3zzUbYJVPT7GAmkZzRv",
+    accountNumber: "TQHBzqe2GNSp8eD3zzUbYJVPT7GAmkZzRv",
+    accountHolder: "ETORIKA",
     icon: "zap",
     color: "#26A17B",
+    type: "usdt" as const,
   },
 ];
 

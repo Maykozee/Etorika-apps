@@ -12,7 +12,6 @@ import { AppProvider } from "@/context/AppContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 
-// Prevent native splash from hiding — our custom splash (app/index.tsx) hides it
 SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient();
@@ -25,6 +24,7 @@ function RootLayoutNav() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: "fade" }} />
       <Stack.Screen name="settings" options={{ headerShown: false, animation: "slide_from_right" }} />
       <Stack.Screen name="vip" options={{ headerShown: false, animation: "slide_from_right" }} />
+      <Stack.Screen name="payment" options={{ headerShown: false, animation: "slide_from_right" }} />
     </Stack>
   );
 }

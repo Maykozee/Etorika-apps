@@ -1,5 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
+import { router } from "expo-router";
 import React, { useState } from "react";
 import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -21,7 +22,7 @@ const REWARD_META = [
 export default function TasksScreen() {
   const colors = useColors();
   const { t } = useLanguage();
-  const { coins } = useApp();
+  const { coins, user } = useApp();
   const insets = useSafeAreaInsets();
   const [filter, setFilter] = useState<FilterType>("all");
 
@@ -139,9 +140,61 @@ export default function TasksScreen() {
 
         {/* ── Task Cards ── */}
         <View style={styles.tasksList}>
-          {filtered.map((task) => (
-            <TaskCard key={task.id} task={task} />
-          ))}
+          {filtered.map((task) => {
+            const isLocked = task.platform === "instagram" && user?.vipTier === "free";
+            if (isLocked) {
+              return (
+                <TouchableOpacity
+                  key={task.id}
+                  onPress={() => router.push("/vip")}
+                  activeOpacity={0.92}
+                >
+                  <View style={{ position: "relative" }}>
+                    <View style={{ opacity: 0.22 }} pointerEvents="none">
+                      <TaskCard task={task} />
+                    </View>
+                    <View
+                      style={[
+                        styles.lockOverlay,
+                        {
+                          backgroundColor: colors.card + "F2",
+                          borderColor: colors.gold + "35",
+                          borderRadius: colors.radius + 2,
+                        },
+                      ]}
+                    >
+                      <LinearGradient
+                        colors={["rgba(201,168,76,0.09)", "transparent"]}
+                        style={StyleSheet.absoluteFill}
+                      />
+                      <View
+                        style={[
+                          styles.lockIconCircle,
+                          {
+                            backgroundColor: colors.gold + "16",
+                            borderColor: colors.gold + "35",
+                          },
+                        ]}
+                      >
+                        <Feather name="lock" size={20} color={colors.gold} />
+                      </View>
+                      <Text style={[styles.lockTitle, { color: colors.text }]}>
+                        VIP Required
+                      </Text>
+                      <Text style={[styles.lockSub, { color: colors.mutedForeground }]}>
+                        Instagram tasks are for VIP members only
+                      </Text>
+                      <View style={[styles.lockBtn, { backgroundColor: colors.gold }]}>
+                        <Feather name="star" size={11} color="#090909" />
+                        <Text style={styles.lockBtnText}>Upgrade Now</Text>
+                      </View>
+                    </View>
+                  </View>
+                </TouchableOpacity>
+              );
+            }
+            return <TaskCard key={task.id} task={task} />;
+          })}
         </View>
 
         {filtered.length === 0 && (
@@ -249,5 +302,46 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 14,
     fontWeight: "500",
+  },
+  lockOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 20,
+    gap: 8,
+    borderWidth: 1.5,
+    overflow: "hidden",
+  },
+  lockIconCircle: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 2,
+  },
+  lockTitle: {
+    fontSize: 15,
+    fontWeight: "800",
+  },
+  lockSub: {
+    fontSize: 12,
+    textAlign: "center",
+    lineHeight: 18,
+  },
+  lockBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: 10,
+    marginTop: 4,
+  },
+  lockBtnText: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: "#090909",
   },
 });
