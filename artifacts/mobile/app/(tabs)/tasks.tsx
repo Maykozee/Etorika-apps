@@ -1,9 +1,9 @@
 import { Feather } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import React, { useState } from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { SuspiciousModal } from "@/components/SuspiciousModal";
 import { TaskCard } from "@/components/TaskCard";
 import { useApp } from "@/context/AppContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -12,62 +12,97 @@ import { useColors } from "@/hooks/useColors";
 
 type FilterType = "all" | TaskType;
 
+const REWARD_META = [
+  { type: "follow" as TaskType, reward: 8, icon: "user-plus", color: "#C9A84C", label: "Follow" },
+  { type: "like" as TaskType, reward: 2, icon: "heart", color: "#EF4444", label: "Like" },
+  { type: "repost" as TaskType, reward: 3, icon: "repeat", color: "#4A90E2", label: "Repost" },
+];
+
 export default function TasksScreen() {
   const colors = useColors();
   const { t } = useLanguage();
   const { coins } = useApp();
   const insets = useSafeAreaInsets();
   const [filter, setFilter] = useState<FilterType>("all");
-  const [showSuspicious, setShowSuspicious] = useState(false);
 
-  const filters: { key: FilterType; label: string; icon: string; reward?: string }[] = [
-    { key: "all", label: t("all"), icon: "grid" },
-    { key: "follow", label: t("follow"), icon: "user-plus", reward: "+8" },
-    { key: "like", label: t("like"), icon: "heart", reward: "+2" },
-    { key: "repost", label: t("repost"), icon: "repeat", reward: "+3" },
+  const filtered = filter === "all" ? TASKS : TASKS.filter((task) => task.type === filter);
+
+  const filters: { key: FilterType; label: string; icon: string }[] = [
+    { key: "all", label: "All Tasks", icon: "grid" },
+    { key: "follow", label: "Follow +8", icon: "user-plus" },
+    { key: "like", label: "Like +2", icon: "heart" },
+    { key: "repost", label: "Repost +3", icon: "repeat" },
   ];
 
-  const filtered = filter === "all" ? TASKS : TASKS.filter((t) => t.type === filter);
+  const isWeb = Platform.OS === "web";
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollView
         contentContainerStyle={[
           styles.container,
-          { paddingTop: insets.top + 16, paddingBottom: 100 + insets.bottom },
+          {
+            paddingTop: insets.top + (isWeb ? 67 : 16),
+            paddingBottom: 100 + insets.bottom,
+          },
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
+        {/* ── Header ── */}
         <View style={styles.header}>
-          <View>
-            <Text style={[styles.pageTitle, { color: colors.text }]}>{t("tasks")}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.pageTitle, { color: colors.text }]}>Tasks</Text>
             <Text style={[styles.pageSub, { color: colors.mutedForeground }]}>
-              {t("earnCoins")} by completing tasks
+              Complete tasks to earn coins
             </Text>
           </View>
-          <View style={[styles.coinBadge, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Feather name="dollar-sign" size={14} color={colors.gold} />
+          <LinearGradient
+            colors={["rgba(201,168,76,0.18)", "rgba(201,168,76,0.08)"]}
+            style={[styles.coinBadge, { borderColor: colors.gold + "44" }]}
+          >
+            <Feather name="dollar-sign" size={13} color={colors.gold} />
             <Text style={[styles.coinCount, { color: colors.gold }]}>{coins}</Text>
-          </View>
+          </LinearGradient>
         </View>
 
-        {/* Reward Info Row */}
+        {/* ── Reward Summary Cards ── */}
         <View style={styles.rewardRow}>
-          {[
-            { type: "Follow", reward: 8, icon: "user-plus", color: "#C9A84C" },
-            { type: "Like", reward: 2, icon: "heart", color: "#EF4444" },
-            { type: "Repost", reward: 3, icon: "repeat", color: "#4A90E2" },
-          ].map((item) => (
-            <View key={item.type} style={[styles.rewardChip, { backgroundColor: colors.card, borderColor: colors.border }]}>
-              <Feather name={item.icon as any} size={12} color={item.color} />
-              <Text style={[styles.rewardChipText, { color: colors.text }]}>+{item.reward}</Text>
-            </View>
+          {REWARD_META.map((item) => (
+            <TouchableOpacity
+              key={item.type}
+              onPress={() => setFilter(filter === item.type ? "all" : item.type)}
+              activeOpacity={0.75}
+              style={[
+                styles.rewardCard,
+                {
+                  backgroundColor:
+                    filter === item.type ? item.color + "18" : colors.card,
+                  borderColor:
+                    filter === item.type ? item.color + "55" : colors.border,
+                  borderRadius: colors.radius,
+                },
+              ]}
+            >
+              <View style={[styles.rewardIconWrap, { backgroundColor: item.color + "18" }]}>
+                <Feather name={item.icon as any} size={14} color={item.color} />
+              </View>
+              <Text style={[styles.rewardCardLabel, { color: colors.mutedForeground }]}>
+                {item.label}
+              </Text>
+              <Text style={[styles.rewardCardCoins, { color: item.color }]}>
+                +{item.reward}
+              </Text>
+            </TouchableOpacity>
           ))}
         </View>
 
-        {/* Filters */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filtersScroll} contentContainerStyle={styles.filters}>
+        {/* ── Filter Pills ── */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.filtersScroll}
+          contentContainerStyle={styles.filters}
+        >
           {filters.map((f) => {
             const active = filter === f.key;
             return (
@@ -78,35 +113,46 @@ export default function TasksScreen() {
                   {
                     backgroundColor: active ? colors.gold : colors.card,
                     borderColor: active ? colors.gold : colors.border,
-                    borderRadius: colors.radius,
+                    borderRadius: 20,
                   },
                 ]}
                 onPress={() => setFilter(f.key)}
                 activeOpacity={0.75}
               >
-                <Feather name={f.icon as any} size={13} color={active ? "#090909" : colors.mutedForeground} />
-                <Text style={[styles.filterText, { color: active ? "#090909" : colors.text }]}>{f.label}</Text>
-                {f.reward && (
-                  <Text style={[styles.filterReward, { color: active ? "#090909" : colors.gold }]}>{f.reward}</Text>
-                )}
+                <Feather
+                  name={f.icon as any}
+                  size={12}
+                  color={active ? "#090909" : colors.mutedForeground}
+                />
+                <Text
+                  style={[
+                    styles.filterText,
+                    { color: active ? "#090909" : colors.text },
+                  ]}
+                >
+                  {f.label}
+                </Text>
               </TouchableOpacity>
             );
           })}
         </ScrollView>
 
-        {/* Tasks */}
-        <View>
+        {/* ── Task Cards ── */}
+        <View style={styles.tasksList}>
           {filtered.map((task) => (
-            <TaskCard
-              key={task.id}
-              task={task}
-              onSuspicious={() => setShowSuspicious(true)}
-            />
+            <TaskCard key={task.id} task={task} />
           ))}
         </View>
-      </ScrollView>
 
-      <SuspiciousModal visible={showSuspicious} onDismiss={() => setShowSuspicious(false)} />
+        {filtered.length === 0 && (
+          <View style={styles.emptyState}>
+            <Feather name="check-circle" size={40} color={colors.mutedForeground} />
+            <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
+              All tasks completed for today!
+            </Text>
+          </View>
+        )}
+      </ScrollView>
     </View>
   );
 }
@@ -122,42 +168,55 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   pageTitle: {
-    fontSize: 22,
+    fontSize: 26,
     fontWeight: "800",
+    letterSpacing: 0.3,
   },
   pageSub: {
     fontSize: 13,
-    marginTop: 2,
+    marginTop: 3,
   },
   coinBadge: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    gap: 5,
+    paddingHorizontal: 13,
+    paddingVertical: 8,
     borderRadius: 20,
     borderWidth: 1,
   },
   coinCount: {
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   rewardRow: {
     flexDirection: "row",
     gap: 8,
   },
-  rewardChip: {
-    flexDirection: "row",
+  rewardCard: {
+    flex: 1,
     alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 20,
+    paddingVertical: 12,
+    paddingHorizontal: 6,
     borderWidth: 1,
+    gap: 5,
   },
-  rewardChipText: {
-    fontSize: 12,
-    fontWeight: "700",
+  rewardIconWrap: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  rewardCardLabel: {
+    fontSize: 10,
+    fontWeight: "600",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  rewardCardCoins: {
+    fontSize: 14,
+    fontWeight: "900",
   },
   filtersScroll: {
     marginHorizontal: -18,
@@ -176,11 +235,19 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   filterText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: "600",
   },
-  filterReward: {
-    fontSize: 12,
-    fontWeight: "700",
+  tasksList: {
+    gap: 0,
+  },
+  emptyState: {
+    alignItems: "center",
+    paddingTop: 40,
+    gap: 12,
+  },
+  emptyText: {
+    fontSize: 14,
+    fontWeight: "500",
   },
 });
