@@ -22,14 +22,21 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(THEME_KEY).then((val) => {
-      if (val !== null) {
-        setIsDark(val === "dark");
-      } else {
-        setIsDark(systemScheme !== "light");
-      }
-      setLoaded(true);
-    });
+    let cancelled = false;
+    AsyncStorage.getItem(THEME_KEY)
+      .then((val) => {
+        if (cancelled) return;
+        if (val !== null) {
+          setIsDark(val === "dark");
+        } else {
+          setIsDark(systemScheme !== "light");
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoaded(true);
+      });
+    return () => { cancelled = true; };
   }, [systemScheme]);
 
   const toggleTheme = useCallback(() => {
@@ -44,8 +51,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setIsDark(dark);
     AsyncStorage.setItem(THEME_KEY, dark ? "dark" : "light");
   }, []);
-
-  if (!loaded) return null;
 
   return (
     <ThemeContext.Provider value={{ isDark, toggleTheme, setDark }}>

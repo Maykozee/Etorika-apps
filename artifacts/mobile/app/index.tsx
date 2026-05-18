@@ -17,9 +17,12 @@ import { useApp } from "@/context/AppContext";
 export default function SplashRoute() {
   const { isAuthenticated, loaded } = useApp();
 
-  // Master fade-in for entire splash content
-  const contentOpacity = useRef(new Animated.Value(0)).current;
-  const contentScale = useRef(new Animated.Value(0.94)).current;
+  // Keep always-current refs so the navigation timer reads latest values
+  // without needing to be in the effect dependency array
+  const isAuthRef = useRef(isAuthenticated);
+  const loadedRef = useRef(loaded);
+  isAuthRef.current = isAuthenticated;
+  loadedRef.current = loaded;
 
   // Individual section animations
   const logoScale = useRef(new Animated.Value(0.8)).current;
@@ -36,6 +39,7 @@ export default function SplashRoute() {
   const dot3 = useRef(new Animated.Value(0.3)).current;
 
   const loopRef = useRef<Animated.CompositeAnimation | null>(null);
+  const navigatedRef = useRef(false);
 
   const startDotsAnimation = () => {
     const dotAnim = (dot: Animated.Value, delay: number) =>
@@ -66,12 +70,11 @@ export default function SplashRoute() {
   };
 
   useEffect(() => {
-    // Hide native splash immediately — we take over
-    SplashScreen.hideAsync();
+    // Hide native splash immediately — custom splash takes over
+    SplashScreen.hideAsync().catch(() => {});
 
     // Sequence: logo → wordmark → tagline → platform chips → dots
     Animated.sequence([
-      // Logo blooms in
       Animated.parallel([
         Animated.timing(logoOpacity, {
           toValue: 1,
@@ -86,7 +89,6 @@ export default function SplashRoute() {
           useNativeDriver: true,
         }),
       ]),
-      // Wordmark slides up
       Animated.parallel([
         Animated.timing(wordmarkOpacity, {
           toValue: 1,
@@ -100,7 +102,6 @@ export default function SplashRoute() {
           useNativeDriver: true,
         }),
       ]),
-      // Tagline + platform + dots fade in together
       Animated.parallel([
         Animated.timing(taglineOpacity, {
           toValue: 1,
@@ -124,19 +125,25 @@ export default function SplashRoute() {
       startDotsAnimation();
     });
 
-    // Navigate after 1.9 seconds
-    const navTimer = setTimeout(() => {
+    const doNavigate = () => {
+      if (navigatedRef.current) return;
+      navigatedRef.current = true;
       loopRef.current?.stop();
-      if (loaded) {
-        router.replace(isAuthenticated ? "/(tabs)" : "/(auth)/signin");
-      }
-    }, 1900);
+      // Use refs — always reflects the latest loaded/isAuthenticated values
+      router.replace(loadedRef.current && isAuthRef.current ? "/(tabs)" : "/(auth)/signin");
+    };
+
+    // Navigate after animations finish (~1.8s)
+    const animTimer = setTimeout(doNavigate, 1800);
+    // Hard cap: navigate regardless after 2.5s even if AsyncStorage never resolves
+    const hardCap = setTimeout(doNavigate, 2500);
 
     return () => {
-      clearTimeout(navTimer);
+      clearTimeout(animTimer);
+      clearTimeout(hardCap);
       loopRef.current?.stop();
     };
-  }, [loaded]);
+  }, []); // Run exactly once on mount — refs keep values current
 
   return (
     <View style={styles.container}>

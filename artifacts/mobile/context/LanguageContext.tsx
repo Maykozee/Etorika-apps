@@ -22,12 +22,17 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(LANG_KEY).then((val) => {
-      if (val === "en" || val === "am") {
-        setLangState(val);
-      }
-      setLoaded(true);
-    });
+    let cancelled = false;
+    AsyncStorage.getItem(LANG_KEY)
+      .then((val) => {
+        if (cancelled) return;
+        if (val === "en" || val === "am") setLangState(val);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoaded(true);
+      });
+    return () => { cancelled = true; };
   }, []);
 
   const setLanguage = useCallback((lang: Language) => {
@@ -41,8 +46,6 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     },
     [language]
   );
-
-  if (!loaded) return null;
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage, t }}>
